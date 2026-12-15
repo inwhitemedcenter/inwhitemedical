@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="site-build" content="80">
+    <meta name="site-build" content="81">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -3704,6 +3704,24 @@
 </style>
     <!-- INWHITE build 48: non-blocking startup + safe update check -->
 <style>#trainingScheduleControls[hidden], #bprModalProgramBox[hidden]{display:none !important}</style>
+<style id="price-v81-styles">
+#sitePriceList .price-accordion-v81{margin:0;border:1px solid var(--beige);border-radius:18px;background:#fff;overflow:hidden}
+#sitePriceList .price-accordion-v81>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:17px 20px;margin:0;cursor:pointer;transition:background .2s ease}
+#sitePriceList .price-accordion-v81>summary::-webkit-details-marker{display:none}
+#sitePriceList .price-accordion-v81>summary:hover,#sitePriceList .price-accordion-v81[open]>summary{background:rgba(201,169,110,.08)}
+#sitePriceList .price-accordion-v81>summary:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#sitePriceList .price-accordion-v81>summary h2{flex:1;font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.2;overflow-wrap:anywhere}
+#sitePriceList .price-accordion-v81>summary .price-category-count{white-space:nowrap}
+#sitePriceList .price-accordion-v81:not([open])> .price-category-list{display:none}
+#sitePriceList .price-accordion-v81[open]> .price-category-list{padding:12px 16px 16px;border-top:1px solid var(--beige)}
+.price-chevron-v81{width:11px;height:11px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);margin:0 5px 5px;flex-shrink:0;transition:transform .2s ease}
+.price-accordion-v81[open] .price-chevron-v81{transform:rotate(225deg);margin-top:5px}
+#sitePriceList .price-featured-offer.price-accordion-v81{background:#faf6ef}
+#adminPriceCards .price-move-v81{min-width:36px;min-height:36px;padding:5px 10px;font-size:1.05rem}
+#adminPriceCards .price-move-v81:disabled{opacity:.3;cursor:default}
+#adminPriceCards .admin-price-category-meta{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){#sitePriceList .price-accordion-v81>summary{padding:14px 12px;gap:8px}#sitePriceList .price-accordion-v81>summary .price-category-count{font-size:.68rem;padding:4px 7px}#sitePriceList .price-accordion-v81[open]> .price-category-list{padding:10px}#adminPriceCards .admin-price-category-group>summary{flex-wrap:wrap}#adminPriceCards .admin-price-category-meta{justify-content:flex-start}}
+</style>
 </head>
 <body>
 
@@ -4743,7 +4761,7 @@
 
                 <div class="admin-section" data-admin-panel="prices">
                     <h3 class="bpr-panel-title" style="font-size: 1.6rem;">Прайс для пацієнтів</h3>
-                    <p class="bpr-panel-subtitle">Ці позиції показуються на сторінці “Прайс”.</p>
+                    <p class="bpr-panel-subtitle">Ці позиції показуються на сторінці “Прайс”. Стрілками ↑ ↓ змінюйте порядок рубрик. Для звичайної ціни вводьте лише число — «грн» додається автоматично. Після редагування натисніть «Зберегти зміни».</p>
                     <form onsubmit="adminSavePrices(event)">
                         
                         <div class="admin-price-import-box">
@@ -5957,7 +5975,7 @@
     const SITE_LOCAL_UPDATED_STORAGE = 'inwhite_site_local_updated_v1';
     const SITE_SYNCED_UPDATED_STORAGE = 'inwhite_site_synced_updated_v1';
     const SITE_DIRTY_STORAGE = 'inwhite_site_dirty_v1';
-    const SITE_BUILD_VERSION = '80';
+    const SITE_BUILD_VERSION = '81';
     const SITE_BUILD_STORAGE = 'inwhite_site_build_version_v1';
     const SITE_UNSYNCED_BACKUP_STORAGE = 'inwhite_site_unsynced_backup_v1';
     const SUPABASE_CONFIG_STORAGE = 'inwhite_supabase_config_v1';
@@ -11346,55 +11364,103 @@
         if(footer){ footer.href = phone2 ? 'tel:'+clean : '#'; footer.textContent = phone2 ? '📞 '+phone2 : ''; }
     }
 
+    // v81 — price display and ordering are independent of the other site sections.
+    // Keep legacy price values untouched. Only format currency at presentation time.
+    function formatPriceUah(value){
+        const raw=String(value ?? '').trim();
+        if(!raw || /грн|грив|₴|UAH|USD|EUR|\$|€/iu.test(raw)) return raw;
+        const number='[0-9]+(?:[\\s\\u00a0\\u202f][0-9]{3})*(?:[.,][0-9]+)?';
+        const amount=new RegExp('^(?:(?:від|до)\\s+)?'+number+'(?:\\s*[-–—]\\s*'+number+')?$', 'iu');
+        return amount.test(raw) ? raw+' грн' : raw;
+    }
+    function priceCategoriesInOrder(items){
+        const defaults=['Консультації','УЗД','Діагностика','Лабораторна діагностика','Вакцинація','Швидкі тести','Психологія','Інше'];
+        const rank=new Map();
+        // Ranks live with the price items and therefore follow the existing cloud save path.
+        for(const x of (sitePrices||[])){
+            const cat=String(x.category||'Інше').trim()||'Інше';
+            if(Number.isInteger(x.categoryOrder)&&x.categoryOrder>=0){
+                rank.set(cat, Math.min(rank.get(cat)??Infinity,x.categoryOrder));
+            }
+        }
+        return [...new Set(items.map(x=>String(x.category||'Інше').trim()||'Інше'))].sort((a,b)=>{
+            const ai=rank.get(a)??Infinity,bi=rank.get(b)??Infinity;
+            if(ai!==bi)return ai<bi?-1:1;
+            const da=defaults.indexOf(a),db=defaults.indexOf(b);
+            if(da<0&&db<0)return a.localeCompare(b,'uk');
+            if(da<0)return 1;if(db<0)return -1;return da-db;
+        });
+    }
+    const priceOpenCategoriesV81=new Set();
+    function priceCategoryCountV81(n){ const last=n%10, last2=n%100; return n+' '+(last===1&&last2!==11?'послуга':last>=2&&last<=4&&!(last2>=12&&last2<=14)?'послуги':'послуг'); }
+    function priceAccordionV81(key,title,meta,content,open=false,featured=false){
+        return '<details class="price-category-section price-accordion-v81'+(featured?' price-featured-offer':'')+'" data-price-category="'+esc(key)+'" '+(open?'open':'')+'>'+ 
+          '<summary class="price-category-header"><h2>'+esc(title)+'</h2><span class="price-category-count">'+esc(meta)+'</span><span class="price-chevron-v81" aria-hidden="true"></span></summary>'+ 
+          '<div class="price-category-list">'+content+'</div></details>';
+    }
     function renderFeaturedOfferInPrice(){
         if(!offerVisible()) return '';
-        const title = siteConfig.offerTitle || V29_DEFAULTS.offerTitle;
-        const description = siteConfig.offerShortDescription || V29_DEFAULTS.offerShortDescription;
-        const price = siteConfig.offerPrice || '';
-        return '<section class="price-category-section price-featured-offer">'+
-            '<div class="price-category-header"><div><span class="price-featured-badge">★ Рекомендовано</span><h2>Публічна оферта</h2></div><span class="price-category-count">пріоритетна пропозиція</span></div>'+
-            '<div class="price-category-list"><div class="price-row"><div><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p></div><div class="price-row-actions">'+
+        const title=siteConfig.offerTitle||V29_DEFAULTS.offerTitle;
+        const description=siteConfig.offerShortDescription||V29_DEFAULTS.offerShortDescription;
+        const price=formatPriceUah(siteConfig.offerPrice);
+        const content='<div class="price-row"><div><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p></div><div class="price-row-actions">'+
             (price?'<div class="price-value">'+esc(price)+'</div>':'')+
-            '<button type="button" class="price-book-btn" onclick="showPage(\'offer\')">Ознайомитись</button><button type="button" class="price-book-btn" onclick="openBookingForOffer()">Залишити заявку</button></div></div></div></section>';
+            '<button type="button" class="price-book-btn" onclick="showPage(\'offer\')">Ознайомитись</button><button type="button" class="price-book-btn" onclick="openBookingForOffer()">Залишити заявку</button></div></div>';
+        return priceAccordionV81('__featured_offer__','Публічна оферта','Рекомендовано',content,priceOpenCategoriesV81.has('__featured_offer__'),true);
     }
-
-    // Override price public render, preserving search/filter behavior and placing the offer first.
     window.adminRenderPrices = function(){
         normalizeAllPrices();
-        const list=document.getElementById('sitePriceList'), empty=document.getElementById('sitePriceEmpty'), filters=document.getElementById('priceFilters');
+        const list=document.getElementById('sitePriceList'),empty=document.getElementById('sitePriceEmpty'),filters=document.getElementById('priceFilters');
         if(!list||!empty)return;
         const allVisible=sitePrices.filter(item=>item.visible!==false&&item.name);
-        const order = Array.isArray(window.PRICE_CATEGORY_ORDER) ? window.PRICE_CATEGORY_ORDER : ['Консультації','УЗД','Діагностика','Лабораторна діагностика','Вакцинація','Швидкі тести','Психологія','Інше'];
-        const categories=[...new Set(allVisible.map(item=>(item.category||'Інше').trim()||'Інше'))].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);if(ai===-1&&bi===-1)return a.localeCompare(b,'uk');if(ai===-1)return 1;if(bi===-1)return-1;return ai-bi;});
-        if(priceActiveCategory!=='Всі'&&!categories.includes(priceActiveCategory)) priceActiveCategory='Всі';
-        if(filters) filters.innerHTML=['Всі',...categories].map(cat=>'<button type="button" class="price-filter '+(priceActiveCategory===cat?'active':'')+'" onclick="setPriceCategory(this.dataset.category)" data-category="'+esc(cat)+'">'+esc(cat)+'</button>').join('');
-        const visible=allVisible.filter(item=>{ const cat=(item.category||'Інше').trim()||'Інше'; if(priceActiveCategory!=='Всі'&&cat!==priceActiveCategory)return false; if(!priceSearchTerm)return true; return [item.name,item.description,item.category,item.price,item.preparation].join(' ').toLocaleLowerCase('uk').includes(priceSearchTerm); });
-        const showOffer = priceActiveCategory==='Всі' && !priceSearchTerm && offerVisible();
-        empty.hidden = visible.length>0 || showOffer;
-        const groups={}; visible.forEach(item=>{const cat=(item.category||'Інше').trim()||'Інше';(groups[cat] ||= []).push(item);});
-        const ordered=Object.keys(groups).sort((a,b)=>categories.indexOf(a)-categories.indexOf(b));
-        const regular=ordered.map(category=>'<section class="price-category-section"><div class="price-category-header"><h2>'+esc(category)+'</h2><span class="price-category-count">'+groups[category].length+' '+(groups[category].length===1?'послуга':'послуг')+'</span></div><div class="price-category-list">'+groups[category].map(item=>'<div class="price-row"><div><h3>'+esc(item.name)+'</h3><p>'+esc(item.description||'')+'</p>'+(item.preparation?'<p style="margin-top:6px;"><strong>Підготовка:</strong> '+esc(item.preparation)+'</p>':'')+'</div><div class="price-row-actions"><div class="price-value">'+esc(item.price||'')+'</div><button type="button" class="price-book-btn" data-service="'+esc(item.name)+'" data-category="'+esc(category)+'" onclick="openBookingForPrice(this.dataset.service,this.dataset.category)">Записатись</button></div></div>').join('')+'</div></section>').join('');
+        const categories=priceCategoriesInOrder(allVisible);
+        if(priceActiveCategory!=='Всі'&&!categories.includes(priceActiveCategory))priceActiveCategory='Всі';
+        // The headings are the category navigation; search reveals matching services automatically.
+        if(filters){filters.hidden=true;filters.innerHTML='';}
+        const visible=allVisible.filter(item=>!priceSearchTerm||[item.name,item.description,item.category,formatPriceUah(item.price),item.preparation].join(' ').toLocaleLowerCase('uk').includes(priceSearchTerm));
+        const showOffer=!priceSearchTerm&&offerVisible();
+        empty.hidden=visible.length>0||showOffer;
+        const groups=Object.create(null);visible.forEach(item=>{const cat=(item.category||'Інше').trim()||'Інше';(groups[cat]||=[]).push(item);});
+        const regular=categories.filter(c=>groups[c]?.length).map(category=>{
+            const content=groups[category].map(item=>'<div class="price-row"><div><h3>'+esc(item.name)+'</h3><p>'+esc(item.description||'')+'</p>'+(item.preparation?'<p style="margin-top:6px;"><strong>Підготовка:</strong> '+esc(item.preparation)+'</p>':'')+'</div><div class="price-row-actions"><div class="price-value">'+esc(formatPriceUah(item.price))+'</div><button type="button" class="price-book-btn" data-service="'+esc(item.name)+'" data-category="'+esc(category)+'" onclick="openBookingForPrice(this.dataset.service,this.dataset.category)">Записатись</button></div></div>').join('');
+            return priceAccordionV81(category,category,priceCategoryCountV81(groups[category].length),content,!!priceSearchTerm||priceOpenCategoriesV81.has(category));
+        }).join('');
+        // Offer remains a distinct featured programme, not a medical service category.
         list.innerHTML=(showOffer?renderFeaturedOfferInPrice():'')+regular;
-        if(!visible.length&&!showOffer){list.innerHTML='';empty.textContent=allVisible.length?'За вашим запитом нічого не знайдено.':'Прайс тимчасово не заповнений.';}
+        list.querySelectorAll('.price-accordion-v81').forEach(el=>el.addEventListener('toggle',()=>{
+            if(!priceSearchTerm&&el.isConnected){if(el.open)priceOpenCategoriesV81.add(el.dataset.priceCategory);else priceOpenCategoriesV81.delete(el.dataset.priceCategory);}
+        }));
+        if(!visible.length&&!showOffer)empty.textContent=allVisible.length?'За вашим запитом нічого не знайдено.':'Прайс тимчасово не заповнений.';
     };
 
-    function priceCategoriesInOrder(items){
-        const order = ['Публічна оферта','Консультації','УЗД','Діагностика','Лабораторна діагностика','Вакцинація','Швидкі тести','Психологія','Інше'];
-        return [...new Set(items.map(x=>x.category||'Інше'))].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b); if(ai<0&&bi<0)return a.localeCompare(b,'uk'); if(ai<0)return 1;if(bi<0)return-1;return ai-bi;});
-    }
+    window.adminMovePriceCategoryV81=function(category,direction){
+        const list=document.getElementById('adminPriceCards'); if(!list)return;
+        const opened=new Set([...list.querySelectorAll('.admin-price-category-group[open][data-admin-price-category]')].map(el=>el.dataset.adminPriceCategory));
+        sitePrices=adminCollectPriceEditor();
+        const cats=priceCategoriesInOrder(sitePrices),from=cats.indexOf(category),to=from+direction;
+        if(from<0||to<0||to>=cats.length)return;
+        [cats[from],cats[to]]=[cats[to],cats[from]];
+        const rank=new Map(cats.map((c,i)=>[c,i]));
+        sitePrices=sitePrices.map(item=>({...item,categoryOrder:rank.get(String(item.category||'Інше').trim()||'Інше')}));
+        const legacy=document.getElementById('adminPricesEditor');if(legacy)legacy.value=adminPricesToText(sitePrices);
+        adminSaveSiteState();adminRenderPriceEditor();adminRenderPrices();
+        list.querySelectorAll('[data-admin-price-category]').forEach(el=>{if(opened.has(el.dataset.adminPriceCategory))el.open=true;});
+        const current=[...list.querySelectorAll('[data-admin-price-category]')].find(el=>el.dataset.adminPriceCategory===category);
+        if(current) current.querySelector(direction<0?'[data-move-up]':'[data-move-down]')?.focus({preventScroll:true});
+    };
 
     window.adminRenderPriceEditor = function(){
         const list=document.getElementById('adminPriceCards'); if(!list)return;
         normalizeAllPrices();
-        const groups={}; (sitePrices||[]).forEach((item,index)=>{ const cat=item.category||'Інше'; (groups[cat] ||= []).push({item,index}); });
+        const groups=Object.create(null); (sitePrices||[]).forEach((item,index)=>{ const cat=item.category||'Інше'; (groups[cat] ||= []).push({item,index}); });
         const cats=priceCategoriesInOrder(sitePrices||[]);
         const offerShell = '<details class="admin-price-category-group"><summary><span>Публічна оферта</span><span class="admin-price-category-meta"><span>керується у вкладці «Оферта»</span></span></summary><div class="admin-price-category-body"><div class="offer-admin-note">Ця пропозиція завжди показується першою в прайсі. Для редагування назви, ціни й тексту відкрийте вкладку <button type="button" class="bpr-btn bpr-btn-quiet" onclick="adminShowPanel(\'offer\')">Оферта</button>.</div></div></details>';
-        const html=cats.map(cat=>{
+        const html=cats.map((cat,catIndex)=>{
             const rows=groups[cat]||[]; const visibleCount=rows.filter(x=>x.item.visible!==false).length;
-            return '<details class="admin-price-category-group"><summary><span>'+esc(cat)+'</span><span class="admin-price-category-meta"><span>'+rows.length+' позицій · '+visibleCount+' показуються</span><button type="button" class="bpr-btn bpr-btn-quiet" onclick="event.preventDefault();event.stopPropagation();adminAddPriceItemToCategory(this.dataset.category)" data-category="'+esc(cat)+'">+ Додати</button></span></summary><div class="admin-price-category-body">'+rows.map(({item,index})=>{
-                return '<details class="admin-price-item-details" data-price-index="'+index+'"><summary><span class="admin-price-item-name">'+esc(item.name||'Без назви')+'</span><span class="admin-price-item-price">'+esc(item.price||'')+'</span><span class="admin-price-item-status '+(item.visible===false?'hidden-item':'')+'">'+(item.visible===false?'Приховано':'Показується')+'</span></summary><div class="admin-price-item-body"><div class="admin-price-grid">'+
+            return '<details class="admin-price-category-group" data-admin-price-category="'+esc(cat)+'"><summary><span>'+esc(cat)+'</span><span class="admin-price-category-meta"><span>'+rows.length+' позицій · '+visibleCount+' показуються</span><button type="button" class="bpr-btn bpr-btn-quiet price-move-v81" title="Перемістити рубрику вище" aria-label="Перемістити рубрику вище" data-move-up data-category="'+esc(cat)+'" '+(catIndex===0?'disabled':'')+' onclick="event.preventDefault();event.stopPropagation();adminMovePriceCategoryV81(this.dataset.category,-1)">↑</button><button type="button" class="bpr-btn bpr-btn-quiet price-move-v81" title="Перемістити рубрику нижче" aria-label="Перемістити рубрику нижче" data-move-down data-category="'+esc(cat)+'" '+(catIndex===cats.length-1?'disabled':'')+' onclick="event.preventDefault();event.stopPropagation();adminMovePriceCategoryV81(this.dataset.category,1)">↓</button><button type="button" class="bpr-btn bpr-btn-quiet" onclick="event.preventDefault();event.stopPropagation();adminAddPriceItemToCategory(this.dataset.category)" data-category="'+esc(cat)+'">+ Додати</button></span></summary><div class="admin-price-category-body">'+rows.map(({item,index})=>{
+                return '<details class="admin-price-item-details" data-price-index="'+index+'"><summary><span class="admin-price-item-name">'+esc(item.name||'Без назви')+'</span><span class="admin-price-item-price">'+esc(formatPriceUah(item.price))+'</span><span class="admin-price-item-status '+(item.visible===false?'hidden-item':'')+'">'+(item.visible===false?'Приховано':'Показується')+'</span></summary><div class="admin-price-item-body"><div class="admin-price-grid">'+
                     '<label class="bpr-field"><span>Рубрика</span><input data-price-field="category" list="priceCategoryOptions" value="'+esc(item.category||'')+'"></label>'+
-                    '<label class="bpr-field"><span>Ціна</span><input data-price-field="price" value="'+esc(item.price||'')+'"></label>'+
+                    '<label class="bpr-field"><span>Ціна (грн додається автоматично)</span><input data-price-field="price" placeholder="600" value="'+esc(item.price??'')+'"></label>'+
                     '<label class="bpr-field bpr-full"><span>Назва послуги</span><input data-price-field="name" value="'+esc(item.name||'')+'"></label>'+
                     '<label class="bpr-field bpr-full"><span>Короткий опис</span><textarea data-price-field="description" style="min-height:86px;">'+esc(item.description||'')+'</textarea></label>'+
                     '<label class="bpr-field bpr-full"><span>Підготовка (необов’язково)</span><textarea data-price-field="preparation" style="min-height:70px;">'+esc(item.preparation||'')+'</textarea></label>'+
@@ -11427,7 +11493,7 @@
             const index=parseInt(card.dataset.priceIndex,10);
             if(!Number.isFinite(index) || index < 0) return;
             const base=(sitePrices||[])[index]||{};
-            result[index]=normalizePriceCategory({
+            const updated=normalizePriceCategory({
                 ...base,
                 category:f('category')?.value.trim()||'Інше',
                 name:f('name')?.value.trim()||'',
@@ -11436,6 +11502,11 @@
                 price:f('price')?.value.trim()||'',
                 visible:f('visible')?f('visible').checked:true
             });
+            if(updated.category!==base.category){
+                const ranks=(sitePrices||[]).filter(x=>x.category===updated.category&&Number.isInteger(x.categoryOrder)).map(x=>x.categoryOrder);
+                if(ranks.length)updated.categoryOrder=Math.min(...ranks);else delete updated.categoryOrder;
+            }
+            result[index]=updated;
         });
         return result.filter(Boolean);
     };
@@ -11444,6 +11515,8 @@
         sitePrices=adminCollectPriceEditor();
         const targetCategory=category||'Консультації';
         const newItem={category:targetCategory,name:'Нова послуга',description:'',preparation:'',price:'',visible:true};
+        const ranks=sitePrices.filter(x=>x.category===targetCategory&&Number.isInteger(x.categoryOrder)).map(x=>x.categoryOrder);
+        if(ranks.length)newItem.categoryOrder=Math.min(...ranks);
         sitePrices.push(newItem);
         const newIndex=sitePrices.length-1;
         const legacy=document.getElementById('adminPricesEditor');
@@ -11453,7 +11526,7 @@
         adminRenderPrices();
         setTimeout(()=>{
             const groups=[...document.querySelectorAll('#adminPriceCards .admin-price-category-group')];
-            const group=groups.find(d=>d.querySelector(':scope > summary')?.textContent.includes(targetCategory));
+            const group=groups.find(d=>d.dataset.adminPriceCategory===targetCategory);
             if(group) group.open=true;
             const item=document.querySelector('#adminPriceCards [data-price-index="'+newIndex+'"]');
             if(item){
@@ -11638,7 +11711,7 @@
                     <h2>${receptionPriceEscape(siteConfig.offerTitle || 'Договір про надання медичних послуг та приєднання до публічної оферти')}</h2>
                     <p>${receptionPriceEscape(siteConfig.offerDescription || 'Умови програми та актуальна редакція публічної оферти доступні на сайті медичного центру.')}</p>
                 </div>
-                <div class="featured-price">${receptionPriceEscape(siteConfig.offerPrice || 'Див. умови оферти')}</div>
+                <div class="featured-price">${receptionPriceEscape(formatPriceUah(siteConfig.offerPrice) || 'Див. умови оферти')}</div>
             </section>` : '';
         const categoriesHtml = orderedCategories.filter(cat => groups[cat]?.length).map(cat => `
             <section class="category">
@@ -11646,7 +11719,7 @@
                 <table><tbody>${groups[cat].map(item => `
                     <tr>
                         <td><strong>${receptionPriceEscape(item.name)}</strong>${item.description ? `<small>${receptionPriceEscape(item.description)}</small>` : ''}</td>
-                        <td class="price">${receptionPriceEscape(item.price || '')}</td>
+                        <td class="price">${receptionPriceEscape(formatPriceUah(item.price))}</td>
                     </tr>`).join('')}</tbody></table>
             </section>`).join('');
         const html = `<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Прайс INWHITE MEDICAL — ${dateText}</title>
