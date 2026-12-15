@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="site-build" content="79">
+    <meta name="site-build" content="80">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -3677,6 +3677,22 @@
     .bpr-card-cost { color: #9a753a; font-weight: 750; font-size: 1.02rem; }
     .bpr-card-footer:empty { display: none; }
 
+
+        /* v80: priority directions, distinct from event type and points */
+        .bpr-priority-editor { margin:0; padding:15px; min-width:0; border:1px solid #e5d9c9; border-radius:14px; background:#fbfaf7; }
+        .bpr-priority-editor legend { padding:0 7px; font-size:.85rem; font-weight:650; color:var(--dark); }
+        .bpr-priority-help { display:block; color:var(--graphite-light); font-size:.79rem; line-height:1.5; margin:0 0 10px; }
+        .bpr-priority-editor small { margin:10px 0 0; }
+        .bpr-priority-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+        .bpr-priority-editor .bpr-priority-option { display:flex; align-items:flex-start; gap:10px; padding:11px 12px; margin:0; border:1px solid #e4dacc; border-radius:10px; background:white; cursor:pointer; font-size:.85rem; line-height:1.45; color:var(--graphite); text-transform:none; letter-spacing:normal; }
+        .bpr-priority-editor .bpr-priority-option:has(input:checked) { background:#edf2ea; border-color:#a8b5a0; }
+        .bpr-priority-editor .bpr-priority-option input { flex:0 0 19px; width:19px; height:19px; margin:1px 0 0; accent-color:#657e60; }
+        .bpr-priority-public { margin:0 0 14px; min-width:0; }
+        .bpr-priority-heading { display:block; font-size:.74rem; font-weight:600; color:#626c5c; margin-bottom:7px; }
+        .bpr-priority-tags { display:flex; flex-wrap:wrap; gap:6px; }
+        .bpr-priority-tag { max-width:100%; overflow-wrap:anywhere; display:inline-block; padding:6px 10px; border-radius:9px; background:#eef2eb; border:1px solid #dbe4d6; color:#465d40; font-size:.78rem; line-height:1.4; }
+        .bpr-card.bpr-archived .bpr-priority-tag { background:#efefed; color:#626262; border-color:#ddd; }
+        @media(max-width:680px) { .bpr-priority-options { grid-template-columns:1fr; } }
         /* v79: image poster sizing and freely worded training duration */
         .bpr-card .bpr-training-cover { width:100%; height:auto; aspect-ratio:16/9; object-position:center; background:#e7ded1; }
         .bpr-modal .bpr-modal-cover { height:auto; max-height:min(70vh,720px); object-position:center; background:#e7ded1; }
@@ -4788,12 +4804,18 @@
                                 <label for="bprEditType">Тип заходу</label>
                                 <select id="bprEditType">
                                     <option value="">Оберіть тип заходу</option>
+                                    <option value="Симуляційний тренінг">Симуляційний тренінг</option>
                                     <option value="Тренінг з оволодіння практичними навичками">Тренінг з оволодіння практичними навичками</option>
                                     <option value="Майстер-клас">Майстер-клас</option>
+                                    <option value="Тренінг">Тренінг</option>
                                     <option value="Семінар">Семінар</option>
-                                    <option value="Вебінар">Вебінар</option>
-                                    <option value="Електронний курс">Електронний курс</option>
-                                    <option value="Конференція">Конференція</option>
+                                    <option value="Наукова конференція">Наукова конференція</option>
+                                    <option value="Науково-практична конференція">Науково-практична конференція</option>
+                                    <option value="Конгрес">Конгрес</option>
+                                    <option value="Симпозіум">Симпозіум</option>
+                                    <option value="З’їзд">З’їзд</option>
+                                    <option value="Електронний навчальний курс">Електронний навчальний курс</option>
+                                    <option value="Фахова (тематична) школа">Фахова (тематична) школа</option>
                                 </select>
                             </div>
                             <div class="bpr-field">
@@ -4811,6 +4833,21 @@
                                 <label for="bprEditDurationHours">Тривалість навчання (довільний текст)</label>
                                 <input id="bprEditDurationHours" type="text" maxlength="100" placeholder="Наприклад: 10 академічних годин або 7,5 навчальних годин">
                                 <small class="bpr-note">Можна вказувати академічні, навчальні або астрономічні години. Текст відображатиметься біля балів БПР.</small>
+                            </div>
+                            <div class="bpr-field bpr-full bpr-priority-field">
+                                <fieldset id="bprEditPriorityTopics" class="bpr-priority-editor">
+                                    <legend>Пріоритетні напрями БПР</legend>
+                                    <p class="bpr-priority-help">Оберіть один або декілька напрямів, що відповідають змісту та реєстрації заходу. Необов’язкове поле.</p>
+                                    <div class="bpr-priority-options">
+                                        <label class="bpr-priority-option"><input type="checkbox" value="ethics"><span>Етичні питання</span></label>
+                                        <label class="bpr-priority-option"><input type="checkbox" value="communication"><span>Консультування та професійні комунікаційні навички / додержання стандартів медичної допомоги та клінічних протоколів</span></label>
+                                        <label class="bpr-priority-option"><input type="checkbox" value="violence"><span>Медичне обстеження, документування та допомога постраждалим від насильства</span></label>
+                                        <label class="bpr-priority-option"><input type="checkbox" value="digital"><span>Цифрова компетентність</span></label>
+                                        <label class="bpr-priority-option"><input type="checkbox" value="emergency"><span>Невідкладна (екстрена) медична допомога / медицина катастроф</span></label>
+                                        <label class="bpr-priority-option"><input type="checkbox" value="infection"><span>Інфекційний контроль</span></label>
+                                    </div>
+                                    <small class="bpr-priority-help">На сайті відображатимуться лише обрані напрями.</small>
+                                </fieldset>
                             </div>
                             <label class="bpr-field bpr-checkbox"><input id="bprShowPrice" type="checkbox" checked onchange="bprUpdateTrainingFormVisibility()"> Показувати вартість на сайті</label>
                             <label class="bpr-field bpr-checkbox"><input id="bprShowRegister" type="checkbox" checked onchange="bprUpdateTrainingFormVisibility()"> Показувати кнопку реєстрації</label>
@@ -5012,6 +5049,7 @@
                 </div>
                 <button class="bpr-close" type="button" onclick="bprCloseEventModal()">×</button>
             </div>
+            <div id="bprModalPriorityTopics"></div>
             <div id="bprModalDetails"></div>
             <div id="bprModalPrice" class="bpr-training-cost" hidden></div>
             <div id="bprModalDescription" class="bpr-panel-subtitle"></div>
@@ -5919,7 +5957,7 @@
     const SITE_LOCAL_UPDATED_STORAGE = 'inwhite_site_local_updated_v1';
     const SITE_SYNCED_UPDATED_STORAGE = 'inwhite_site_synced_updated_v1';
     const SITE_DIRTY_STORAGE = 'inwhite_site_dirty_v1';
-    const SITE_BUILD_VERSION = '79';
+    const SITE_BUILD_VERSION = '80';
     const SITE_BUILD_STORAGE = 'inwhite_site_build_version_v1';
     const SITE_UNSYNCED_BACKUP_STORAGE = 'inwhite_site_unsynced_backup_v1';
     const SUPABASE_CONFIG_STORAGE = 'inwhite_supabase_config_v1';
@@ -8587,6 +8625,43 @@
             registrationUrl:row.querySelector('.bpr-extra-registration-url')?.value.trim() || ''
         })).filter(entry=>entry.date);
     }
+    // v80: use separate event types and keep legacy values that cannot be classified automatically.
+    function bprCanonicalEventType(value) {
+        const raw = String(value || '').trim();
+        if (/^(тренінг|тренинг)$/iu.test(raw)) return 'Тренінг';
+        if (/^(тренінг|тренинг)\s+з\s+оволодінн(я|ям)\s+практичн(ими|их)\s+(навичками|навичок)$/iu.test(raw)) return 'Тренінг з оволодіння практичними навичками';
+        if (/^електронний курс$/iu.test(raw)) return 'Електронний навчальний курс';
+        if (/^з[’'ʼ]їзд$/iu.test(raw)) return 'З’їзд';
+        return raw;
+    }
+    const BPR_PRIORITY_TOPICS = {
+        "ethics": "Етичні питання",
+        "communication": "Консультування та професійні комунікаційні навички / додержання стандартів медичної допомоги та клінічних протоколів",
+        "violence": "Медичне обстеження, документування та допомога постраждалим від насильства",
+        "digital": "Цифрова компетентність",
+        "emergency": "Невідкладна (екстрена) медична допомога / медицина катастроф",
+        "infection": "Інфекційний контроль"
+};
+    function bprPriorityTopicKeys(training) {
+        const raw = Array.isArray(training?.priorityTopics) ? training.priorityTopics : [];
+        return [...new Set(raw)].filter(key => Object.prototype.hasOwnProperty.call(BPR_PRIORITY_TOPICS,key));
+    }
+    function bprRenderPriorityTopics(training) {
+        const keys=bprPriorityTopicKeys(training);
+        if (!keys.length) return '';
+        return '<div class="bpr-priority-public"><span class="bpr-priority-heading">Пріоритетні напрями БПР</span><div class="bpr-priority-tags">'+keys.map(key=>'<span class="bpr-priority-tag">'+bprEscapeText(BPR_PRIORITY_TOPICS[key])+'</span>').join('')+'</div></div>';
+    }
+    function bprFillPriorityTopics(training) {
+        const selected = new Set(bprPriorityTopicKeys(training));
+        document.querySelectorAll('#bprEditPriorityTopics input[type="checkbox"]').forEach(input=>{input.checked=selected.has(input.value);});
+    }
+    function bprReadPriorityTopics(training) {
+        // Preserve unknown future keys without presenting them as approved directions.
+        const previous = Array.isArray(training?.priorityTopics) ? training.priorityTopics : [];
+        const checked = [...document.querySelectorAll('#bprEditPriorityTopics input[type="checkbox"]:checked')].map(input=>input.value);
+        return [...new Set([...previous.filter(key=>!Object.prototype.hasOwnProperty.call(BPR_PRIORITY_TOPICS,key)),...checked])];
+    }
+
     function bprFormatDuration(training) {
         const raw = String(training.durationHours ?? '').trim();
         if (!raw) return '';
@@ -8683,13 +8758,14 @@
                 <img class="bpr-training-cover" style="object-fit:${bprImageFit(training)}" src="${bprEscapeText(adminNormalizeImageValue(training.image) || bprImageData('Навчальний захід'))}" alt="${bprEscapeText(training.title)}">
                 <div class="bpr-card-body">
                     <div class="bpr-card-meta">
-                        <span class="bpr-pill">${bprEscapeText(training.type)}</span>
+                        <span class="bpr-pill">${bprEscapeText(bprCanonicalEventType(training.type))}</span>
                         <span class="bpr-pill bpr-pill-muted">${bprEscapeText(training.mode)}</span>
                         <span class="bpr-pill bpr-pill-muted">${Number(training.points) || 0} балів БПР</span>
                         ${bprDurationPill(training)}
                     </div>
                     ${training.archived ? '<span class="bpr-archive-label">✓ Проведений захід · Архів</span>' : ''}
                     <h3>${bprEscapeText(training.title)}</h3>
+                    ${bprRenderPriorityTopics(training)}
                     ${bprRenderEventDetails(training)}
                     <p>${bprEscapeText(String(training.fullDescription || training.shortDescription || '').replace(/\s+/g,' ').slice(0,300))}${String(training.fullDescription || training.shortDescription || '').length>300?'…':''}</p>
                     ${(training.showPrice !== false && String(training.price || '').trim()) || training.showDetails !== false ? `
@@ -8759,11 +8835,12 @@
         priceBox.hidden = !showCost;
         priceBox.textContent = showCost ? 'Вартість участі: ' + String(training.price).trim() : '';
         document.getElementById('bprModalMeta').innerHTML = `
-            <span class="bpr-pill">${bprEscapeText(training.type)}</span>
+            <span class="bpr-pill">${bprEscapeText(bprCanonicalEventType(training.type))}</span>
             <span class="bpr-pill bpr-pill-muted">${bprEscapeText(training.mode)}</span>
             <span class="bpr-pill bpr-pill-muted">${Number(training.points) || 0} балів БПР</span>
                         ${bprDurationPill(training)}
         `;
+        document.getElementById('bprModalPriorityTopics').innerHTML = bprRenderPriorityTopics(training);
         document.getElementById('bprModalDetails').innerHTML = (training.archived ? '<div class="bpr-archived-modal-note">✓ Захід проведено · архів</div>' : '') + bprRenderEventDetails(training);
         const isOffline = (training.category || 'online') === 'offline';
         const hasRecording = training.hasRecording === true && Boolean(training.recordingUrl);
@@ -9167,16 +9244,14 @@
         document.getElementById('bprEditId').value = training.id;
         document.getElementById('bprEditTitle').value = training.title || '';
         const typeSelect = document.getElementById('bprEditType');
-        const rawType = String(training.type || '').trim();
-        // Historical content used multiple grammatical variants of the same BPR training type.
-        const eventType = /^(тренінг|тренинг)(\s+з\s+оволодінн(я|ям)\s+практичн(ими|их)\s+навичк(ами|ок))?$/iu.test(rawType)
-            ? 'Тренінг з оволодіння практичними навичками' : rawType;
+        const eventType = bprCanonicalEventType(training.type);
         typeSelect.querySelectorAll('[data-custom-type]').forEach(option => option.remove());
         if (eventType && ![...typeSelect.options].some(option=>option.value===eventType)) {
             typeSelect.add(new Option(eventType,eventType));
             typeSelect.lastElementChild.dataset.customType = '1';
         }
         typeSelect.value = eventType;
+        bprFillPriorityTopics(training);
         document.getElementById('bprEditCategory').value = training.category || 'online';
         document.getElementById('bprEditPoints').value = training.points || 0;
         document.getElementById('bprEditPrice').value = training.price || '';
@@ -9245,6 +9320,7 @@
             title: '',
             category: bprActiveTrainingCategory,
             type: '',
+            priorityTopics: [],
             mode: bprActiveTrainingCategory === 'offline' ? 'Офлайн' : 'Онлайн',
             points: 0,
             price: '',
@@ -9349,7 +9425,8 @@
             id,
             title: document.getElementById('bprEditTitle').value.trim(),
             category,
-            type: document.getElementById('bprEditType').value.trim(),
+            type: bprCanonicalEventType(document.getElementById('bprEditType').value),
+            priorityTopics: bprReadPriorityTopics(bprFindTraining(id)),
             mode: category === 'offline' ? 'Офлайн' : 'Онлайн',
             points: Number(document.getElementById('bprEditPoints')?.value) || 0,
             price: document.getElementById('bprEditPrice').value.trim(),
@@ -9965,7 +10042,7 @@
         grid.parentNode.insertBefore(stack, grid);
 
         const groups = [
-            {title:'1. Основна інформація', open:true, ids:['bprEditTitle','bprEditCategory','bprEditType','bprEditPoints','bprEditDurationHours','bprEditShort','bprEditVisible']},
+            {title:'1. Основна інформація', open:true, ids:['bprEditTitle','bprEditCategory','bprEditType','bprEditPoints','bprEditDurationHours','bprEditPriorityTopics','bprEditShort','bprEditVisible']},
             {title:'2. Дата та місце', open:true, ids:['bprEditStartDate','bprEditStartTime','bprEditEndDate','bprEditEndTime','bprAdditionalSessionsList','bprEditLocationVenue']},
             {title:'3. Опис і зображення', open:true, ids:['bprEditImage','bprEditImageFit','bprEditFull','bprEditProgram']},
             {title:'4. Реєстрація, оплата та запис', open:false, ids:['bprShowPrice','bprEditPrice','bprShowPayment','bprEditPaymentUrl','bprShowRegister','bprShowRecording','bprShowDetails','bprEditHasRecording','bprEditRecordingUrl','bprEditGoogleFormUrl']},
