@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="site-build" content="81">
+    <meta name="site-build" content="82">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -3722,6 +3722,36 @@
 #adminPriceCards .admin-price-category-meta{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:600px){#sitePriceList .price-accordion-v81>summary{padding:14px 12px;gap:8px}#sitePriceList .price-accordion-v81>summary .price-category-count{font-size:.68rem;padding:4px 7px}#sitePriceList .price-accordion-v81[open]> .price-category-list{padding:10px}#adminPriceCards .admin-price-category-group>summary{flex-wrap:wrap}#adminPriceCards .admin-price-category-meta{justify-content:flex-start}}
 </style>
+<style id="team-v82-styles">
+.admin-team-workspace-v82{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);align-items:start;gap:20px}
+.admin-team-sidebar-v82{position:sticky;top:122px;min-width:0;border:1px solid var(--beige);border-radius:18px;background:#fff;padding:14px;display:grid;gap:12px}
+.admin-team-search-v82{display:grid;gap:6px}
+.admin-team-search-v82 label{font-size:.84rem;font-weight:650;color:var(--dark)}
+.admin-team-search-v82 input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--beige-dark);border-radius:12px;background:#faf8f4;color:var(--dark);font:inherit;font-size:.92rem}
+.admin-team-add-v82{width:100%;justify-content:center;min-height:42px}
+.admin-team-directory-v82{max-height:min(55vh,520px);overflow:auto;display:grid;gap:7px;overscroll-behavior:contain}
+.admin-team-row-v82{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;text-align:left;cursor:pointer;padding:11px 12px;border:1px solid var(--beige);border-radius:12px;background:#fff;color:var(--dark);font:inherit;transition:background .15s,border-color .15s}
+.admin-team-row-v82:hover{background:#faf8f4}
+.admin-team-row-v82.is-active{border-color:var(--gold);background:#f7efe1;box-shadow:inset 3px 0 var(--gold)}
+.admin-team-row-v82:focus-visible,.admin-team-search-v82 input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.admin-team-row-text-v82{min-width:0;display:grid;justify-items:start;gap:3px;overflow-wrap:anywhere}
+.admin-team-row-name-v82{font-size:.92rem;line-height:1.35}
+.admin-team-row-role-v82{color:var(--graphite-light);font-size:.76rem;line-height:1.35}
+.admin-team-row-role-v82:empty{display:none}
+.admin-team-row-status-v82{background:#edf4eb;color:#42643f;padding:3px 8px;border-radius:99px;font-size:.7rem;line-height:1.3}
+.admin-team-row-status-v82.is-hidden{background:#f4ece8;color:#885242}
+.admin-team-row-arrow-v82{color:var(--gold);font-size:1.5rem;line-height:1;flex:none}
+.admin-team-detail-v82,.admin-team-detail-v82 .admin-team-card{min-width:0}
+.admin-team-detail-v82 .admin-team-card{scroll-margin-top:150px}
+.admin-team-detail-v82 .admin-team-card-header{border-bottom:1px solid var(--beige);padding-bottom:12px;align-items:center}
+.admin-team-detail-v82 .admin-team-card-title{font-size:1.12rem;overflow-wrap:anywhere}
+.admin-team-hint-v82{border:1px dashed var(--beige-dark);border-radius:18px;padding:32px;text-align:center;color:var(--graphite-light);background:rgba(255,255,255,.65)}
+.admin-team-empty-v82{font-size:.83rem;color:var(--graphite-light);margin:0}
+.admin-team-card-actions-v82{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:18px;margin-top:16px;border-top:1px solid var(--beige)}
+.admin-team-workspace-v82 [hidden]{display:none!important}
+@media(max-width:850px){.admin-team-workspace-v82{grid-template-columns:1fr;gap:12px}.admin-team-sidebar-v82{position:static}.admin-team-directory-v82{max-height:260px}.admin-team-detail-v82 .admin-team-card{scroll-margin-top:180px}.admin-team-hint-v82{padding:18px}}
+@media(max-width:480px){.admin-team-sidebar-v82{padding:10px}.admin-team-detail-v82 .admin-team-card{padding:12px}.admin-team-card-actions-v82 button{flex:1 1 auto}.admin-team-detail-v82 .admin-team-card-header .bpr-btn{padding:8px 10px}}
+</style>
 </head>
 <body>
 
@@ -4277,6 +4307,30 @@
                     </div>
                 </div>
 
+                <div class="admin-section" data-admin-panel="team">
+                    <h3 class="bpr-panel-title" style="font-size: 1.6rem;">Фахівці команди</h3>
+                    <p class="bpr-panel-subtitle">Оберіть фахівця за прізвищем. Редагуйте його анкету й натисніть «Зберегти зміни» вгорі.</p>
+                    <form onsubmit="event.preventDefault(); adminSubmitSiteForm()">
+                        <div class="admin-team-workspace-v82">
+                            <aside class="admin-team-sidebar-v82" aria-label="Список фахівців">
+                                <div class="admin-team-search-v82">
+                                    <label for="adminTeamSearch">Пошук фахівця</label>
+                                    <input id="adminTeamSearch" type="search" placeholder="Прізвище або ім’я" autocomplete="off"
+                                        oninput="adminFilterTeamV82()" onkeydown="if(event.key==='Enter')event.preventDefault()">
+                                </div>
+                                <button class="bpr-btn bpr-btn-secondary admin-team-add-v82" type="button" onclick="adminAddTeamMember()">+ Додати фахівця</button>
+                                <div id="adminTeamDirectory" class="admin-team-directory-v82" aria-label="Фахівці"></div>
+                                <p id="adminTeamDirectoryEmpty" class="admin-team-empty-v82" hidden>Фахівців не знайдено.</p>
+                            </aside>
+                            <div class="admin-team-detail-v82">
+                                <div id="adminTeamSelectionHint" class="admin-team-hint-v82">Оберіть фахівця зі списку, щоб відкрити анкету.</div>
+                                <div id="adminTeamCards" class="admin-team-list"></div>
+                            </div>
+                        </div>
+                        <div hidden><textarea id="adminTeamEditor" aria-label="Дані фахівців"></textarea></div>
+                    </form>
+                </div>
+
                 <div class="admin-section">
                     <h3 class="bpr-panel-title" style="font-size: 1.6rem;">Редагування сайту</h3>
                     <p class="bpr-panel-subtitle">Оберіть вкладку вище — відкриються тільки поля відповідного розділу.</p>
@@ -4733,28 +4787,6 @@
                         <div class="bpr-inline-actions">
                             <button class="bpr-btn bpr-btn-primary" type="submit">Увійти в Supabase</button>
 
-                        </div>
-                    </form>
-                </div>
-
-                <div class="admin-section" data-admin-panel="team">
-                    <h3 class="bpr-panel-title" style="font-size: 1.6rem;">Команда</h3>
-                    <p class="bpr-panel-subtitle">Додавайте, приховуйте або змінюйте фахівців без редагування коду.</p>
-                    <form onsubmit="adminSaveTeam(event)">
-                        <div id="adminTeamCards" class="admin-team-list"></div>
-                        <div class="bpr-inline-actions" style="margin-top: 18px;">
-                            <button class="bpr-btn bpr-btn-secondary" type="button" onclick="adminAddTeamMember()">Додати фахівця</button>
-                        </div>
-                        <div class="bpr-field" hidden>
-                            <label for="adminTeamEditor">Фахівці</label>
-                            <textarea id="adminTeamEditor" style="min-height: 210px;"></textarea>
-                            <div class="admin-help">
-                                Один фахівець = один рядок. Формат: фото або емодзі | ПІБ | посада | опис | visible або hidden.
-                                Для фото вставте URL або шлях, наприклад assets/doctor.jpg. Щоб прибрати фахівця з сайту, напишіть hidden.
-                            </div>
-                        </div>
-                        <div class="bpr-inline-actions">
-                            
                         </div>
                     </form>
                 </div>
@@ -5975,7 +6007,7 @@
     const SITE_LOCAL_UPDATED_STORAGE = 'inwhite_site_local_updated_v1';
     const SITE_SYNCED_UPDATED_STORAGE = 'inwhite_site_synced_updated_v1';
     const SITE_DIRTY_STORAGE = 'inwhite_site_dirty_v1';
-    const SITE_BUILD_VERSION = '81';
+    const SITE_BUILD_VERSION = '82';
     const SITE_BUILD_STORAGE = 'inwhite_site_build_version_v1';
     const SITE_UNSYNCED_BACKUP_STORAGE = 'inwhite_site_unsynced_backup_v1';
     const SUPABASE_CONFIG_STORAGE = 'inwhite_supabase_config_v1';
@@ -8103,21 +8135,91 @@
         }).join('');
     }
 
-    function adminRenderTeamEditor() {
+    // v82: the directory is a view only. All member inputs stay mounted,
+    // including hidden cards, so the existing global save collects every record.
+    let adminTeamSelectedV82 = -1;
+
+    function adminFilterTeamV82() {
+        const query = String(document.getElementById('adminTeamSearch')?.value || '').trim().toLocaleLowerCase('uk');
+        let matches = 0;
+        document.querySelectorAll('#adminTeamDirectory [data-team-select]').forEach(button => {
+            const haystack = button.textContent.toLocaleLowerCase('uk');
+            const show = !query || query.split(/\s+/).every(word => haystack.includes(word));
+            button.hidden = !show;
+            if (show) matches++;
+        });
+        const empty = document.getElementById('adminTeamDirectoryEmpty');
+        if (empty) {
+            empty.hidden = matches > 0;
+            empty.textContent = query ? 'Фахівців не знайдено.' : 'Поки що немає фахівців.';
+        }
+    }
+
+    function adminUpdateTeamDirectoryRowV82(card) {
+        const index = Number(card.dataset.teamIndex);
+        const button = document.querySelector('#adminTeamDirectory [data-team-select="' + index + '"]');
+        if (!button) return;
+        const field = name => card.querySelector('[data-team-field="' + name + '"]');
+        const name = field('name')?.value.trim() || 'Без імені';
+        button.querySelector('.admin-team-row-name-v82').textContent = name;
+        button.querySelector('.admin-team-row-role-v82').textContent = field('role')?.value.trim() || '';
+        const visible = field('visible')?.checked !== false;
+        const status = button.querySelector('.admin-team-row-status-v82');
+        status.textContent = visible ? 'На сайті' : 'Приховано';
+        status.classList.toggle('is-hidden', !visible);
+        card.querySelector('.admin-team-card-title').textContent = name;
+    }
+
+    function adminSelectTeamV82(index, scroll = false) {
+        const cards = [...document.querySelectorAll('#adminTeamCards .admin-team-card')];
+        const selected = cards.find(card => Number(card.dataset.teamIndex) === index);
+        adminTeamSelectedV82 = selected ? index : -1;
+        cards.forEach(card => { card.hidden = card !== selected; });
+        document.querySelectorAll('#adminTeamDirectory [data-team-select]').forEach(button => {
+            const active = Number(button.dataset.teamSelect) === adminTeamSelectedV82;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-expanded', String(active));
+        });
+        const hint = document.getElementById('adminTeamSelectionHint');
+        if (hint) hint.hidden = !!selected;
+        if (selected && scroll && window.matchMedia('(max-width: 850px)').matches) {
+            selected.scrollIntoView({block:'start', behavior:'auto'});
+        }
+    }
+
+    function adminCloseTeamV82() {
+        const button = document.querySelector('#adminTeamDirectory [data-team-select="' + adminTeamSelectedV82 + '"]');
+        adminSelectTeamV82(-1);
+        if (button && !button.hidden) {
+            button.focus({preventScroll:true});
+            button.scrollIntoView({block:'nearest'});
+        } else {
+            document.getElementById('adminTeamSearch')?.focus();
+        }
+    }
+
+    function adminRenderTeamEditor(selectedIndex = -1) {
         const list = document.getElementById('adminTeamCards');
-        if (!list) return;
+        const directory = document.getElementById('adminTeamDirectory');
+        if (!list || !directory) return;
+        list.dataset.teamInitialized = 'true';
+        directory.innerHTML = (siteTeam || []).map((item, index) => `
+            <button type="button" class="admin-team-row-v82" data-team-select="${index}" aria-expanded="false" aria-controls="adminTeamCard_${index}" onclick="adminSelectTeamV82(${index}, true)">
+                <span class="admin-team-row-text-v82">
+                    <strong class="admin-team-row-name-v82"></strong>
+                    <small class="admin-team-row-role-v82"></small>
+                    <span class="admin-team-row-status-v82"></span>
+                </span>
+                <span class="admin-team-row-arrow-v82" aria-hidden="true">›</span>
+            </button>`
+        ).join('');
         list.innerHTML = (siteTeam || []).map((item, index) => `
-            <div class="admin-team-card" data-team-index="${index}">
+            <div class="admin-team-card" id="adminTeamCard_${index}" data-team-index="${index}" hidden>
                 <div class="admin-team-card-header">
-                    <div class="admin-team-card-title">Фахівець ${index + 1}</div>
-                    <button class="bpr-btn bpr-btn-danger" type="button" onclick="adminRemoveTeamMember(${index})">Прибрати</button>
+                    <div class="admin-team-card-title"></div>
+                    <button class="bpr-btn bpr-btn-quiet" type="button" onclick="adminCloseTeamV82()">Згорнути</button>
                 </div>
                 <div class="admin-team-grid">
-                    <label class="bpr-field bpr-full">
-                        <span>Фото або емодзі</span>
-                        <input id="adminTeamPhoto_${index}" data-team-field="photo" value="${bprEscapeText(adminNormalizeImageValue(item.photo || ''))}" placeholder="assets/doctor.jpg або https://...">
-                        <input type="file" accept="image/*" onchange="adminLoadImageFile(event, 'adminTeamPhoto_${index}')">
-                    </label>
                     <label class="bpr-field">
                         <span>ПІБ / назва</span>
                         <input data-team-field="name" value="${bprEscapeText(item.name || '')}" placeholder="Медичний психолог">
@@ -8125,6 +8227,19 @@
                     <label class="bpr-field">
                         <span>Посада</span>
                         <input data-team-field="role" value="${bprEscapeText(item.role || '')}" placeholder="Лікар загальної практики">
+                    </label>
+                    <label class="bpr-field bpr-checkbox bpr-full">
+                        <input data-team-field="visible" type="checkbox" ${item.visible === false ? '' : 'checked'}>
+                        Показувати на сайті
+                    </label>
+                    <label class="bpr-field bpr-checkbox bpr-full">
+                        <input data-team-field="allowDeclaration" type="checkbox" ${item.allowDeclaration === true ? 'checked' : ''}>
+                        Може підписувати декларації
+                    </label>
+                    <label class="bpr-field bpr-full">
+                        <span>Фото або емодзі</span>
+                        <input id="adminTeamPhoto_${index}" data-team-field="photo" value="${bprEscapeText(adminNormalizeImageValue(item.photo || ''))}" placeholder="assets/doctor.jpg або https://...">
+                        <input type="file" accept="image/*" onchange="adminLoadImageFile(event, 'adminTeamPhoto_${index}')">
                     </label>
                     <label class="bpr-field">
                         <span>Спеціалізація</span>
@@ -8146,22 +8261,35 @@
                         <span>Розширена біографія</span>
                         <textarea data-team-field="biography" style="min-height: 150px;" placeholder="Освіта, досвід, професійні інтереси, підхід до роботи...">${bprEscapeText(item.biography || '')}</textarea>
                     </label>
-                    <label class="bpr-field bpr-checkbox bpr-full">
-                        <input data-team-field="visible" type="checkbox" ${item.visible === false ? '' : 'checked'}>
-                        Показувати на сайті
-                    </label>
-                    <label class="bpr-field bpr-checkbox bpr-full">
-                        <input data-team-field="allowDeclaration" type="checkbox" ${item.allowDeclaration === true ? 'checked' : ''}>
-                        Може підписувати декларації
-                    </label>
+                </div>
+                <div class="admin-team-card-actions-v82">
+                    <button class="bpr-btn bpr-btn-quiet" type="button" onclick="adminCloseTeamV82()">До списку</button>
+                    <button class="bpr-btn bpr-btn-danger" type="button" onclick="adminRemoveTeamMember(${index})">Видалити фахівця</button>
                 </div>
             </div>
         `).join('');
+        list.querySelectorAll('.admin-team-card').forEach(adminUpdateTeamDirectoryRowV82);
+        if (list.dataset.teamV82Bound !== 'true') {
+            list.dataset.teamV82Bound = 'true';
+            const refresh = event => {
+                const card = event.target.closest('.admin-team-card');
+                if (!card) return;
+                adminUpdateTeamDirectoryRowV82(card);
+                adminFilterTeamV82();
+            };
+            list.addEventListener('input', refresh);
+            list.addEventListener('change', refresh);
+        }
+        adminFilterTeamV82();
+        adminSelectTeamV82(selectedIndex);
     }
 
     function adminCollectTeamEditor() {
         const cards = document.querySelectorAll('#adminTeamCards .admin-team-card');
-        if (!cards.length) return adminNormalizeTeam(adminParseRows(document.getElementById('adminTeamEditor').value, ['photo', 'name', 'role', 'description', 'allowDeclaration', 'visible']));
+        if (!cards.length) {
+            if (document.getElementById('adminTeamCards')?.dataset.teamInitialized === 'true') return [];
+            return Array.isArray(siteTeam) ? [...siteTeam] : [];
+        }
         return Array.from(cards).map(card => {
             const field = name => card.querySelector('[data-team-field="' + name + '"]');
             return {
@@ -8176,7 +8304,7 @@
                 visible: field('visible') ? field('visible').checked : true,
                 allowDeclaration: field('allowDeclaration') ? field('allowDeclaration').checked : false
             };
-        }).filter(item => item.name || item.role || item.description || item.photo);
+        });
     }
 
     function adminAddTeamMember() {
@@ -8193,12 +8321,22 @@
             visible: true,
             allowDeclaration: false
         });
-        adminRenderTeamEditor();
+        const search = document.getElementById('adminTeamSearch');
+        if (search) search.value = '';
+        const index = siteTeam.length - 1;
+        adminRenderTeamEditor(index);
+        document.querySelector('#adminTeamDirectory [data-team-select="' + index + '"]')?.scrollIntoView({block:'nearest'});
+        adminSelectTeamV82(index, true);
+        document.querySelector('#adminTeamCard_' + index + ' [data-team-field="name"]')?.focus({preventScroll:true});
     }
 
     function adminRemoveTeamMember(index) {
-        siteTeam = adminCollectTeamEditor();
-        siteTeam.splice(index, 1);
+        const members = adminCollectTeamEditor();
+        if (!members[index]) return;
+        if (!confirm('Видалити фахівця «' + (members[index].name || 'Без імені') + '»? Зміни набудуть чинності після збереження.')) return;
+        members.splice(index, 1);
+        siteTeam = members;
+        document.getElementById('adminTeamEditor').value = adminTeamToText(siteTeam);
         adminRenderTeamEditor();
     }
 
@@ -10545,7 +10683,7 @@
             ]
         },
         team: {
-            intro: ['Команда', 'Налаштуйте заголовок сторінки, а спеціалістів редагуйте окремими картками нижче.'],
+            intro: ['Оформлення сторінки «Команда»', 'Налаштуйте заголовок та фонове зображення сторінки.'],
             visibility: 'adminPageTeam',
             groups: [
                 ['Шапка сторінки', 'Заголовок і фонове фото сторінки команди.', ['adminHeroTeamImage','adminTeamPageTag','adminTeamPageTitle']]
@@ -10661,8 +10799,11 @@
 
     const originalAdminShowPanelFriendlyV13 = adminShowPanel;
     adminShowPanel = function(panelName) {
+        const panel = document.getElementById('bprDevPanel');
+        const previous = panel?.dataset.currentPanel;
         adminBuildFriendlyPanels();
         originalAdminShowPanelFriendlyV13(panelName);
+        if (panelName === 'team' && previous !== 'team' && panel) panel.scrollTo({top:0, behavior:'auto'});
     };
 
     const originalAdminFillFormsFriendlyV13 = adminFillForms;
